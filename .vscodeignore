@@ -1,0 +1,8 @@
+**/.git/**
+**/.DS_Store
+**/.vscode/**
+**/.github/**
+**/.alta/**
+src/**
+tsconfig.json
+README.md

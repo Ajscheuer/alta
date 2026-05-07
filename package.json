@@ -1,0 +1,64 @@
+{
+  "name": "alta",
+  "displayName": "Alta — Story Orchestrator",
+  "description": "AI pipeline orchestrator with deterministic audit, stage gating, and team dashboard",
+  "publisher": "allata",
+  "version": "0.1.0",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "categories": [
+    "Chat"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "chatParticipants": [
+      {
+        "id": "alta.orchestrator",
+        "name": "alta",
+        "description": "Alta story pipeline orchestrator — @alta story <ID> mode full-pipeline",
+        "isSticky": true,
+        "commands": [
+          {
+            "name": "story",
+            "description": "Run pipeline for an ADO story"
+          },
+          {
+            "name": "resume",
+            "description": "Resume a halted pipeline"
+          },
+          {
+            "name": "status",
+            "description": "Show pipeline status for a story"
+          },
+          {
+            "name": "dashboard",
+            "description": "Open the audit dashboard"
+          }
+        ]
+      }
+    ],
+    "commands": [
+      {
+        "command": "alta.openDashboard",
+        "title": "Alta: Open Audit Dashboard"
+      },
+      {
+        "command": "alta.logLesson",
+        "title": "Alta: Log Lesson Learned"
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p ."
+  },
+  "devDependencies": {
+    "@types/node": "20.x",
+    "@types/vscode": "^1.95.0",
+    "typescript": "^5.5.0"
+  }
+}

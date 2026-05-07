@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Alta Dashboard</title>
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a3a;
+    --text: #e4e4ef;
+    --muted: #6b6b80;
+    --accent: #6366f1;
+    --pass: #22c55e;
+    --warn: #f59e0b;
+    --fail: #ef4444;
+    --active: #38bdf8;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 20% -20%, #181826 0%, var(--bg) 55%), var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    height: 100vh;
+    overflow: hidden;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-rows: 58px 1fr;
+    height: 100vh;
+  }
+
+  .header {
+    display: grid;
+    grid-template-columns: 200px 1fr 360px;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 18px;
+    background: rgba(18, 18, 26, 0.85);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(6px);
+  }
+
+  .brand {
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .title {
+    text-align: center;
+    font-weight: 650;
+    font-size: 16px;
+  }
+
+  .metrics {
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+    font-size: 12px;
+  }
+
+  .metric {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+
+  .body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    min-height: 0;
+  }
+
+  .sidebar {
+    border-right: 1px solid var(--border);
+    background: linear-gradient(180deg, rgba(26, 26, 38, 0.9), rgba(10, 10, 15, 0.95));
+    overflow: auto;
+    padding: 14px;
+  }
+
+  .story-item {
+    border: 1px solid var(--border);
+    background: var(--card);
+    border-radius: 12px;
+    padding: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+
+  .story-item:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+  }
+
+  .story-item.active {
+    border-color: var(--active);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.2) inset;
+  }
+
+  .story-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+  }
+
+  .pill {
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+  }
+
+  .pill.pass { background: rgba(34, 197, 94, 0.15); color: var(--pass); }
+  .pill.fail { background: rgba(239, 68, 68, 0.15); color: var(--fail); }
+  .pill.active { background: rgba(56, 189, 248, 0.15); color: var(--active); }
+  .pill.warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+
+  .story-meta {
+    color: var(--muted);
+    font-size: 12px;
+    display: flex;
+    gap: 10px;
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+  }
+
+  .main {
+    overflow: auto;
+    padding: 18px;
+  }
+
+  .task-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+
+  .task-header {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+  }
+
+  .task-title {
+    font-weight: 600;
+  }
+
+  .task-summary {
+    color: var(--muted);
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+    font-size: 12px;
+  }
+
+  .timeline {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+  }
+
+  .stage-block {
+    width: 18px;
+    height: 8px;
+    border-radius: 3px;
+    background: var(--border);
+  }
+
+  .stage-block.pass { background: var(--pass); }
+  .stage-block.fail { background: var(--fail); }
+  .stage-block.warn { background: var(--warn); }
+  .stage-block.active { background: var(--active); }
+
+  .task-body {
+    border-top: 1px solid var(--border);
+    padding: 12px 14px;
+    display: none;
+  }
+
+  .task-body.open { display: block; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  th, td {
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    padding: 8px 6px;
+  }
+
+  th {
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  td {
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+  }
+
+  .judge-note {
+    margin-top: 8px;
+    border: 1px solid rgba(99, 102, 241, 0.35);
+    background: rgba(99, 102, 241, 0.08);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12px;
+    font-family: 'JetBrains Mono', 'Menlo', 'Cascadia Mono', monospace;
+    white-space: pre-wrap;
+  }
+
+  .lessons {
+    margin-top: 20px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+    padding: 12px;
+  }
+
+  .lessons h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+  }
+
+  .empty {
+    color: var(--muted);
+    font-size: 13px;
+    margin-top: 20px;
+  }
+
+  @media (max-width: 980px) {
+    .body { grid-template-columns: 1fr; }
+    .sidebar { border-right: 0; border-bottom: 1px solid var(--border); max-height: 40vh; }
+    .header { grid-template-columns: 1fr; height: auto; }
+    .title { text-align: left; }
+    .metrics { justify-content: flex-start; flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="header">
+    <div class="brand">ALLATA</div>
+    <div class="title">Alta — Story Orchestrator</div>
+    <div class="metrics" id="metrics"></div>
+  </div>
+  <div class="body">
+    <aside class="sidebar" id="stories"></aside>
+    <main class="main" id="main"></main>
+  </div>
+</div>
+
+<script>
+  const vscode = acquireVsCodeApi();
+  let dashboardData = {};
+  let selectedStory = null;
+
+  const stageOrder = ['preflight', 'intake', 'taskSelection', 'branchSetup', 'planningGate', 'implementation', 'verification', 'judgeReview', 'humanApproval', 'prPrep', 'complete', 'halted'];
+
+  function flatEntriesForStory(storyObj) {
+    return Object.values(storyObj || {}).flat();
+  }
+
+  function stageColor(outcome) {
+    if (outcome === 'passed' || outcome === 'approved') return 'pass';
+    if (outcome === 'retrying' || outcome === 'awaiting-human') return 'warn';
+    if (outcome === 'failed' || outcome === 'halted') return 'fail';
+    return 'active';
+  }
+
+  function calcStoryStats(storyObj) {
+    const all = flatEntriesForStory(storyObj);
+    const tokens = all.reduce((sum, e) => sum + (e.inputTokens || 0) + (e.outputTokens || 0), 0);
+    const halted = all.some(e => e.outcome === 'halted' || e.stage === 'halted');
+    const complete = all.some(e => e.stage === 'prPrep' && e.outcome === 'passed');
+    return { tokens, halted, complete, tasks: Object.keys(storyObj || {}).length };
+  }
+
+  function computeTopMetrics() {
+    let active = 0;
+    let complete = 0;
+    let halted = 0;
+    let tokens = 0;
+
+    Object.values(dashboardData).forEach(story => {
+      const stats = calcStoryStats(story);
+      tokens += stats.tokens;
+      if (stats.halted) halted += 1;
+      else if (stats.complete) complete += 1;
+      else active += 1;
+    });
+
+    return { active, complete, halted, tokens };
+  }
+
+  function renderMetrics() {
+    const m = computeTopMetrics();
+    const el = document.getElementById('metrics');
+    el.innerHTML = [
+      `<div class="metric">active ${m.active}</div>`,
+      `<div class="metric">complete ${m.complete}</div>`,
+      `<div class="metric">halted ${m.halted}</div>`,
+      `<div class="metric">tokens ${m.tokens}</div>`
+    ].join('');
+  }
+
+  function renderStoryList() {
+    const storiesEl = document.getElementById('stories');
+    const stories = Object.keys(dashboardData);
+
+    if (!selectedStory && stories.length > 0) {
+      selectedStory = stories[0];
+    }
+
+    storiesEl.innerHTML = stories.map(storyId => {
+      const stats = calcStoryStats(dashboardData[storyId]);
+      const statusClass = stats.halted ? 'fail' : stats.complete ? 'pass' : 'active';
+      const statusLabel = stats.halted ? 'HALTED' : stats.complete ? 'COMPLETE' : 'ACTIVE';
+      return `
+      <div class="story-item ${selectedStory === storyId ? 'active' : ''}" data-story="${storyId}">
+        <div class="story-top">
+          <strong>${storyId}</strong>
+          <span class="pill ${statusClass}">${statusLabel}</span>
+        </div>
+        <div class="story-meta">
+          <span>tasks ${stats.tasks}</span>
+          <span>tokens ${stats.tokens}</span>
+        </div>
+      </div>`;
+    }).join('') || '<div class="empty">No audit data yet.</div>';
+
+    storiesEl.querySelectorAll('.story-item').forEach(item => {
+      item.addEventListener('click', () => {
+        selectedStory = item.getAttribute('data-story');
+        renderAll();
+      });
+    });
+  }
+
+  function renderTaskCard(taskId, entries) {
+    const sorted = [...entries].sort((a, b) => (a.timestamp || '').localeCompare(b.timestamp || ''));
+    const latest = sorted[sorted.length - 1] || {};
+    const tokens = sorted.reduce((sum, e) => sum + (e.inputTokens || 0) + (e.outputTokens || 0), 0);
+    const duration = sorted.reduce((sum, e) => sum + (e.durationMs || 0), 0);
+    const status = latest.outcome || 'active';
+
+    const blocks = stageOrder.map(name => {
+      const match = sorted.find(e => e.stage === name);
+      return `<span class="stage-block ${match ? stageColor(match.outcome) : ''}"></span>`;
+    }).join('');
+
+    const rows = sorted.map(e => `
+      <tr>
+        <td>${e.stage}</td>
+        <td>${e.model || '-'}</td>
+        <td>${(e.inputTokens || 0) + (e.outputTokens || 0)}</td>
+        <td>${e.durationMs || 0}ms</td>
+        <td>${e.outcome}</td>
+      </tr>
+    `).join('');
+
+    const judgeNotes = sorted
+      .filter(e => e.judgeVerdict && e.judgeVerdict.notes)
+      .map(e => `<div class="judge-note">${e.judgeVerdict.notes}</div>`)
+      .join('');
+
+    return `
+      <section class="task-card" data-task="${taskId}">
+        <header class="task-header">
+          <div>
+            <div class="task-title">Task ${taskId}</div>
+            <div class="timeline">${blocks}</div>
+          </div>
+          <div class="task-summary">
+            <div>status ${status}</div>
+            <div>tokens ${tokens}</div>
+            <div>duration ${duration}ms</div>
+          </div>
+        </header>
+        <div class="task-body">
+          <table>
+            <thead>
+              <tr>
+                <th>stage name</th>
+                <th>model used</th>
+                <th>tokens</th>
+                <th>duration</th>
+                <th>gate result</th>
+              </tr>
+            </thead>
+            <tbody>${rows}</tbody>
+          </table>
+          ${judgeNotes}
+        </div>
+      </section>
+    `;
+  }
+
+  function collectLessons(storyObj) {
+    const notes = [];
+    Object.values(storyObj || {}).forEach(entries => {
+      entries.forEach(entry => {
+        if (entry.judgeVerdict && entry.judgeVerdict.verdict === 'FAIL') {
+          notes.push(entry.judgeVerdict.notes || 'Judge failed without notes.');
+        }
+      });
+    });
+    return notes;
+  }
+
+  function renderMain() {
+    const main = document.getElementById('main');
+    if (!selectedStory || !dashboardData[selectedStory]) {
+      main.innerHTML = '<div class="empty">Select a story to inspect tasks.</div>';
+      return;
+    }
+
+    const storyObj = dashboardData[selectedStory];
+    const taskCards = Object.entries(storyObj)
+      .map(([taskId, entries]) => renderTaskCard(taskId, entries))
+      .join('');
+
+    const lessons = collectLessons(storyObj);
+    const lessonsHtml = lessons.length
+      ? `<section class="lessons"><h3>Lessons Learned</h3>${lessons.map(n => `<div class="judge-note">${n}</div>`).join('')}</section>`
+      : '';
+
+    main.innerHTML = taskCards + lessonsHtml;
+
+    main.querySelectorAll('.task-card').forEach(card => {
+      const header = card.querySelector('.task-header');
+      const body = card.querySelector('.task-body');
+      header.addEventListener('click', () => body.classList.toggle('open'));
+    });
+  }
+
+  function renderAll() {
+    renderMetrics();
+    renderStoryList();
+    renderMain();
+  }
+
+  function renderDashboard(data) {
+    dashboardData = data || {};
+    const stories = Object.keys(dashboardData);
+    if (selectedStory && !stories.includes(selectedStory)) {
+      selectedStory = stories[0] || null;
+    }
+    renderAll();
+  }
+
+  window.addEventListener('message', e => {
+    if (e.data && e.data.type === 'audit-data') {
+      renderDashboard(e.data.data);
+    }
+  });
+
+  setInterval(() => {
+    vscode.postMessage({ type: 'refresh' });
+  }, 5000);
+</script>
+</body>
+</html>

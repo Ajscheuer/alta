@@ -1,0 +1,51 @@
+{
+  "projectName": "unnamed-project",
+  "stages": {
+    "planningGate": {
+      "model": "claude-3.5-sonnet",
+      "fallbackModel": "gpt-4o",
+      "maxRetries": 5,
+      "judgeThreshold": 90,
+      "promptFile": ".github/prompts/planning-gate.prompt.md"
+    },
+    "implementation": {
+      "model": "claude-3.5-sonnet",
+      "fallbackModel": "gpt-4o",
+      "maxRetries": 5,
+      "selfFixAttempts": 3,
+      "promptFile": ".github/prompts/implementation.prompt.md"
+    },
+    "judgeReview": {
+      "model": "gpt-4o",
+      "maxRetries": 0,
+      "judgeThreshold": 90,
+      "promptFile": ".github/prompts/judge.prompt.md"
+    },
+    "intake": {
+      "model": "gpt-4o-mini",
+      "promptFile": ".github/prompts/intake.prompt.md"
+    },
+    "taskSelection": {
+      "model": "gpt-4o-mini",
+      "promptFile": ".github/prompts/task-selection.prompt.md"
+    },
+    "branchSetup": {
+      "model": "gpt-4o-mini",
+      "promptFile": ".github/prompts/branch-setup.prompt.md"
+    },
+    "prPrep": {
+      "model": "gpt-4o-mini",
+      "promptFile": ".github/prompts/pr-prep.prompt.md"
+    }
+  },
+  "agents": [],
+  "branchPattern": "task/{workItemId}-{slug}",
+  "verification": {
+    "commands": [
+      "dotnet build",
+      "dotnet test",
+      "dotnet format --verify-no-changes"
+    ],
+    "mustPassBeforeJudge": true
+  }
+}
