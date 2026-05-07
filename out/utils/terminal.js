@@ -49,8 +49,16 @@ async function runCommand(command, cwd) {
                 resolve({ exitCode: 0, stdout: stdout ?? '', stderr: stderr ?? '' });
                 return;
             }
-            const code = error.code;
-            const exitCode = typeof code === 'number' ? code : 1;
+            // For process exit errors, the exit code is on error.code as a number.
+            // For Node-level errors (ENOENT, timeout, etc.), error.code is a string.
+            // Fall back to error.status (used by some Node versions) or default to 1.
+            let exitCode = 1;
+            if (typeof error.code === 'number') {
+                exitCode = error.code;
+            }
+            else if (typeof error.status === 'number') {
+                exitCode = error.status;
+            }
             resolve({ exitCode, stdout: stdout ?? '', stderr: stderr ?? '' });
         });
     });

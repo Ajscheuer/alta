@@ -16,14 +16,18 @@ export async function invokeMcpTool(
   toolInvocationToken?: vscode.ChatParticipantToolToken
 ): Promise<{ result: unknown; mcpLog: McpCallLog }> {
   const call = async () => {
+    if (typeof vscode.lm.invokeTool !== 'function') {
+      throw new Error(
+        'vscode.lm.invokeTool is not available in this VS Code version. Requires >= 1.95.'
+      );
+    }
+
     const started = Date.now();
-    const result = await (vscode.lm as unknown as {
-      invokeTool: (
-        name: string,
-        options: { input: Record<string, unknown>; toolInvocationToken?: vscode.ChatParticipantToolToken },
-        cancellationToken: vscode.CancellationToken
-      ) => Promise<unknown>;
-    }).invokeTool(toolName, { input, toolInvocationToken }, token);
+    const result = await vscode.lm.invokeTool(
+      toolName,
+      { input, toolInvocationToken },
+      token
+    );
     const durationMs = Date.now() - started;
     const parsed = splitToolName(toolName);
 

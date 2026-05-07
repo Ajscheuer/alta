@@ -1,6 +1,6 @@
 # Alta — Story Orchestrator
 
-Alta by Allata is a GitHub Copilot Chat Participant that runs a deterministic multi-stage story delivery pipeline with strict stage gating, auditable execution, MCP-backed task orchestration, and a live dashboard for team visibility.
+Alta is a GitHub Copilot Chat Participant that runs a deterministic multi-stage story delivery pipeline with strict stage gating, auditable execution, MCP-backed task orchestration, and a live dashboard for team visibility.
 
 ## Run in development
 
@@ -9,6 +9,22 @@ Alta by Allata is a GitHub Copilot Chat Participant that runs a deterministic mu
 2. Build:
    npm run compile
 3. Press F5 in VS Code to launch an Extension Development Host.
+
+## New project setup
+
+Alta reads its configuration from the project repo, not the extension. To set up a new project:
+
+1. Copy the starter templates into your project repo:
+  ```
+  cp -r /path/to/alta/templates/.alta /your/project/
+  cp -r /path/to/alta/templates/.github /your/project/
+  ```
+2. Edit `.alta/config.json` with your project name, model preferences, and verification commands.
+3. Fill in `.github/copilot-instructions.md` with your project's stack conventions.
+4. Edit the prompt files in `.github/prompts/` with your project-specific stage prompts.
+5. Add domain-specific instruction files to `.github/instructions/` matching your codebase structure.
+
+The `templates/` folder in this repo contains starter versions of all these files.
 
 ## Invoke the orchestrator
 

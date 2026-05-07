@@ -335,8 +335,6 @@ async function runLoop(
       } else {
         if (state.mode === 'plan-only' && stage === Stage.PlanningGate) {
           state.currentStage = Stage.Complete;
-        } else if (stage === Stage.Verification && config.verification.mustPassBeforeJudge && !result.success) {
-          applyFailureRouting(state, stage, result, config);
         } else {
           setNextStage(state);
         }

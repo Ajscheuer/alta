@@ -75,16 +75,12 @@ export async function run(
   ].join('\n'));
 
   const approvalId = `${state.storyId}-${state.taskId}-${Date.now()}`;
-  stream.button({
-    command: 'alta.approve',
-    title: 'Approve',
-    arguments: [approvalId]
-  });
-  stream.button({
-    command: 'alta.reject',
-    title: 'Reject',
-    arguments: [approvalId]
-  });
+  stream.button(new vscode.ChatResponseCommandButtonPart(
+    { command: 'alta.approve', title: 'Approve', arguments: [approvalId] }
+  ) as unknown as vscode.Command);
+  stream.button(new vscode.ChatResponseCommandButtonPart(
+    { command: 'alta.reject', title: 'Reject', arguments: [approvalId] }
+  ) as unknown as vscode.Command);
 
   const decision = await new Promise<'APPROVED' | 'REJECTED'>(resolve => {
     pendingApprovals.set(approvalId, resolve);

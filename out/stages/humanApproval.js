@@ -89,16 +89,8 @@ async function run(state, stream, token, _context, _config, _assembler) {
         `### Total Tokens\n${totalTokens(state)}`
     ].join('\n'));
     const approvalId = `${state.storyId}-${state.taskId}-${Date.now()}`;
-    stream.button({
-        command: 'alta.approve',
-        title: 'Approve',
-        arguments: [approvalId]
-    });
-    stream.button({
-        command: 'alta.reject',
-        title: 'Reject',
-        arguments: [approvalId]
-    });
+    stream.button(new vscode.ChatResponseCommandButtonPart({ command: 'alta.approve', title: 'Approve', arguments: [approvalId] }));
+    stream.button(new vscode.ChatResponseCommandButtonPart({ command: 'alta.reject', title: 'Reject', arguments: [approvalId] }));
     const decision = await new Promise(resolve => {
         pendingApprovals.set(approvalId, resolve);
         token.onCancellationRequested(() => resolve('REJECTED'));

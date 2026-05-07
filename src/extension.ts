@@ -1,6 +1,6 @@
 import * as vscode from 'vscode';
 import { AuditLogger } from './auditLogger';
-import { loadConfig, logAvailableModels, preloadRepositoryContext } from './config';
+import { loadConfig, logAvailableModels, logAvailableTools, preloadRepositoryContext } from './config';
 import { ContextAssembler } from './contextAssembler';
 import { runPipeline, resumePipeline } from './orchestrator';
 import { registerDashboardCommand } from './dashboard/provider';
@@ -114,6 +114,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const config = await loadConfig(output);
   await preloadRepositoryContext(config, output);
   await logAvailableModels(output, config);
+  logAvailableTools(output);
 
   const assembler = new ContextAssembler(config);
   const auditLogger = new AuditLogger(context.globalStorageUri);

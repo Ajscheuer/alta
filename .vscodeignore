@@ -1,8 +1,7 @@
 **/.git/**
 **/.DS_Store
 **/.vscode/**
-**/.github/**
-**/.alta/**
 src/**
+templates/**
 tsconfig.json
 README.md

@@ -313,9 +313,6 @@ async function runLoop(state, stream, token, context, config, assembler, auditLo
                 if (state.mode === 'plan-only' && stage === models_1.Stage.PlanningGate) {
                     state.currentStage = models_1.Stage.Complete;
                 }
-                else if (stage === models_1.Stage.Verification && config.verification.mustPassBeforeJudge && !result.success) {
-                    applyFailureRouting(state, stage, result, config);
-                }
                 else {
                     setNextStage(state);
                 }

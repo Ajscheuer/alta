@@ -36,6 +36,7 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.getStartupCache = getStartupCache;
 exports.loadConfig = loadConfig;
 exports.logAvailableModels = logAvailableModels;
+exports.logAvailableTools = logAvailableTools;
 exports.preloadRepositoryContext = preloadRepositoryContext;
 exports.resolveModelByFamily = resolveModelByFamily;
 const vscode = __importStar(require("vscode"));
@@ -191,6 +192,18 @@ async function logAvailableModels(output, config) {
     for (const family of configuredFamilies) {
         if (!families.includes(family)) {
             output.appendLine(`WARNING: Configured model family '${family}' is unavailable. Check the model picker.`);
+        }
+    }
+}
+function logAvailableTools(output) {
+    const tools = vscode.lm.tools;
+    output.appendLine(`Available LM tools (${tools.length}):`);
+    if (tools.length === 0) {
+        output.appendLine('  (none discovered)');
+    }
+    else {
+        for (const tool of tools) {
+            output.appendLine(`  - ${tool.name}: ${(tool.description ?? '').substring(0, 100)}`);
         }
     }
 }

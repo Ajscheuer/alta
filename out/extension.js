@@ -117,6 +117,7 @@ async function activate(context) {
     const config = await (0, config_1.loadConfig)(output);
     await (0, config_1.preloadRepositoryContext)(config, output);
     await (0, config_1.logAvailableModels)(output, config);
+    (0, config_1.logAvailableTools)(output);
     const assembler = new contextAssembler_1.ContextAssembler(config);
     const auditLogger = new auditLogger_1.AuditLogger(context.globalStorageUri);
     const participant = vscode.chat.createChatParticipant('alta.orchestrator', async (request, _chatContext, stream, token) => {

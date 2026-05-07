@@ -53,7 +53,7 @@
     ]
   },
   "scripts": {
-    "compile": "tsc -p .",
+    "compile": "tsc -p . && mkdir -p out/dashboard && cp src/dashboard/dashboard.html out/dashboard/dashboard.html",
     "watch": "tsc -watch -p ."
   },
   "devDependencies": {

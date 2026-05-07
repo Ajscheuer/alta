@@ -44,6 +44,9 @@ function splitToolName(toolName) {
 }
 async function invokeMcpTool(toolName, input, token, toolInvocationToken) {
     const call = async () => {
+        if (typeof vscode.lm.invokeTool !== 'function') {
+            throw new Error('vscode.lm.invokeTool is not available in this VS Code version. Requires >= 1.95.');
+        }
         const started = Date.now();
         const result = await vscode.lm.invokeTool(toolName, { input, toolInvocationToken }, token);
         const durationMs = Date.now() - started;

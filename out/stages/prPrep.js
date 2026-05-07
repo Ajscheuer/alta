@@ -76,8 +76,8 @@ async function run(state, stream, token, _context, _config, assembler) {
     ].join('\n\n');
     stream.markdown(`## PR Draft\n\n### Title\n${title}\n\n### Body\n${body}`);
     const actionId = `${state.storyId}-${state.taskId}-${Date.now()}`;
-    stream.button({ command: 'alta.createPr', title: 'Create PR', arguments: [actionId] });
-    stream.button({ command: 'alta.editPr', title: 'Edit First', arguments: [actionId] });
+    stream.button(new vscode.ChatResponseCommandButtonPart({ command: 'alta.createPr', title: 'Create PR', arguments: [actionId] }));
+    stream.button(new vscode.ChatResponseCommandButtonPart({ command: 'alta.editPr', title: 'Edit First', arguments: [actionId] }));
     const choice = await new Promise(resolve => {
         pendingPrActions.set(actionId, resolve);
         token.onCancellationRequested(() => resolve('EDIT'));

@@ -176,6 +176,18 @@ export async function logAvailableModels(output: vscode.OutputChannel, config: A
   }
 }
 
+export function logAvailableTools(output: vscode.OutputChannel): void {
+  const tools = vscode.lm.tools;
+  output.appendLine(`Available LM tools (${tools.length}):`);
+  if (tools.length === 0) {
+    output.appendLine('  (none discovered)');
+  } else {
+    for (const tool of tools) {
+      output.appendLine(`  - ${tool.name}: ${(tool.description ?? '').substring(0, 100)}`);
+    }
+  }
+}
+
 export async function preloadRepositoryContext(config: AltaConfig, output: vscode.OutputChannel): Promise<void> {
   const root = getWorkspaceRoot();
   const baselineUri = vscode.Uri.joinPath(root, '.github', 'copilot-instructions.md');
